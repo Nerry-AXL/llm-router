@@ -313,11 +313,20 @@ After both models complete, you'll have:
 
 ### Key Findings
 
-**Token Usage:**
-- Small model: ~209 tokens/prompt average
-- Large model: ~956 tokens/prompt average (4.6x more expensive)
+**Token Usage (recomputed from the committed caches, 400 prompts each):**
+
+- groq-20b: mean 720.4 total tokens/prompt, median 486.5, sum 288,147
+- groq-120b: mean 779.7 total tokens/prompt, median 391.5, sum 311,881
+- The two models are ~8% apart in token volume, not multiples apart
+- The small model uses fewer total tokens than the large one on only 189/400 prompts
+- The small model burns far more reasoning tokens (mean 165.4 vs 73.9), which is most of why its volume is not lower
 - Code prompts use 2-3x more tokens than math/reasoning
 - Chat prompts highly variable (300-2100 tokens)
+
+> **Correction (2026-11-30).** This section previously stated "Small model: ~209
+> tokens/prompt average / Large model: ~956 tokens/prompt average (4.6x more
+> expensive)". Those figures are not reproducible from `evaluation/cache/` and
+> have been removed. The numbers above are the measured ones.
 
 **Rate Limiting:**
 - Hit tokens/min limit on groq-120b around prompt 150
@@ -359,4 +368,77 @@ After both models complete, you'll have:
 - 📅 Day 3-4: Grading and baseline analysis
 - 📅 Day 5: Heuristic router baseline
 
-**On track for November 10 target.** 🎯
+**Target date of November 10 was not met; see the update below.**
+
+---
+
+## Update: 2026-11-30 — Grading complete, honest baselines, and the measured conclusion
+
+### Grading
+
+`evaluation/grade_deterministic.py` grades from derived answers, not from the
+model's self-report. Math is exact arithmetic, code runs hidden tests in a
+subprocess with no network, reasoning is answer-letter match, chat rows are
+copied from the qwen judge.
+
+| Category | Rows | Small passes | Large passes |
+|---|---|---|---|
+| math | 100 | 60 | 61 |
+| code | 100 | 93 | 95 |
+| reasoning | 100 | 95 | 96 |
+| chat (judged) | 68 | 94.1% | 97.1% |
+| **total** | **368** | **312 (84.8%)** | **318 (86.4%)** |
+
+- **368 of 400 prompts are scored.** The 32 missing rows are chat prompts with
+  no judge result. They are excluded, not imputed.
+- **12 prompts are hard** (small fails, large passes). That is 3.3% of the
+  scored set, and it is the entire addressable range for any router.
+
+### Baselines
+
+`evaluation/profile.py` builds pre-declared heuristics and a TF-IDF + logistic
+regression classifier. Features come from the prompt text only; the classifier
+is scored on out-of-fold predictions from 5-fold stratified CV.
+
+| Policy | Escalated | Quality | Retention | Hard caught | USD per 1K queries |
+|---|---|---|---|---|---|
+| always_small | 0% | 84.78% | 98.1% | 0/12 | $0.1712 |
+| always_large | 100% | 86.41% | 100% | 12/12 | $0.3759 |
+| heuristic_length | 27.2% | 85.05% | 98.4% | 2/12 | $0.1789 |
+| heuristic_length_or_keyword | 65.8% | 85.60% | 99.1% | 8/12 | $0.2791 |
+
+- **PR-AUC 0.0533 out-of-fold and 0.0346 on the 70/30 holdout, against a 0.0326
+  base rate.** The classifier does not learn the label.
+- On USD vs pass rate, `always_large` is **dominated**: `always_small` is both
+  cheaper and not detectably worse. See `evaluation/pareto_curve.png`.
+
+### Conclusion
+
+**Routing everything to the small model costs 45.6% of the always-large bill
+($0.1712 vs $0.3759 per 1,000 queries) while retaining 98.1% of its measured
+pass rate. No routing policy tested improves on that in a way this data can
+detect.**
+
+That is the honest result. It is not the result the project set out to get. The
+reason is that the prompt set has no difficulty headroom — the synthetic
+fallback items are solved correctly by both models — so there is almost nothing
+for a router to win. With 12 hard prompts, every policy's 95% interval overlaps
+every other's, and the two baselines themselves are not distinguishable.
+
+### Prices used
+
+Read 2026-11-30, recorded in `config.py`. GPT-OSS 20B is $0.075 in / $0.30 out
+per million tokens; GPT-OSS 120B is $0.15 in / $0.60 out. The ratio is exactly
+2.0 on both meters, so **no router can save more than 50% in dollars**, however
+well it classifies. The Groq console was not opened; the sources are listed in
+`config.py`.
+
+### Still open
+
+- 32 chat prompts have no judge result.
+- The qwen judge has never been manually spot-checked (about 50 rows were
+  planned), so chat scores may carry judge bias.
+- Only 12 hard positives: too few to fit or validate a classifier.
+- Prices are third-party readings, not console readings.
+- Benchmark contamination is possible and is not disclosed in the README yet.
+

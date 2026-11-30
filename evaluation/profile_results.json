@@ -1,0 +1,22 @@
+{
+  "total_prompts": 368,
+  "small_pass_rate": 0.8478260869565217,
+  "large_pass_rate": 0.8641304347826086,
+  "hard_prompts": 12,
+  "category_balance": {
+    "math": 100,
+    "code": 100,
+    "reasoning": 100,
+    "chat": 68
+  },
+  "score_stats": {
+    "small": {
+      "mean": 4.323369565217392,
+      "std": 1.428132125237926
+    },
+    "large": {
+      "mean": 4.418478260869565,
+      "std": 1.3647512252726028
+    }
+  }
+}

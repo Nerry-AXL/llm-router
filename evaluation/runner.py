@@ -22,6 +22,13 @@ from typing import Dict, List, Optional
 import sys
 import os
 
+# Load environment variables from .env (if present) so the API key stays out of source.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).parent.parent / ".env")
+except ImportError:
+    pass  # python-dotenv is optional; env vars can also be set directly
+
 try:
     import requests
 except ImportError:
@@ -30,24 +37,24 @@ except ImportError:
     sys.exit(1)
 
 # Configuration
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import CACHE_LABELS, ESTIMATED_TOKENS_PER_REQUEST, FREE_TIER_LIMITS, MODELS  # noqa: E402
+
 PROMPTS_FILE = Path(__file__).parent.parent / "datasets" / "prompts.jsonl"
 CACHE_DIR = Path(__file__).parent / "cache"
 CACHE_DIR.mkdir(exist_ok=True)
 
 # Groq API Configuration
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Name of the environment variable that holds the key. Never put the key itself in source.
 GROQ_API_KEY_ENV = "GROQ_API_KEY"
 
-# Model configurations (verified against Groq console 2026-10-24)
-MODELS = {
-    "groq-20b": "openai/gpt-oss-20b",
-    "groq-120b": "openai/gpt-oss-120b",
-}
+# Model ids and limits live in ../config.py, with the date they were read.
+MODEL_IDS = {label: MODELS[key]["id"] for key, label in CACHE_LABELS.items()}
 
-# Rate limiting (conservative estimates)
-DAILY_TOKEN_LIMIT = 200_000  # Groq free tier
-ESTIMATED_TOKENS_PER_REQUEST = 280  # Measured: 272 avg from 20-prompt pilot (2026-10-24)
-REQUESTS_PER_MINUTE = 30  # Groq free tier limit
+# Rate limiting (from config, read from Groq's published free-tier table)
+DAILY_TOKEN_LIMIT = FREE_TIER_LIMITS["tokens_per_day"]
+REQUESTS_PER_MINUTE = FREE_TIER_LIMITS["requests_per_minute"]
 
 
 class TokenBudgetTracker:
@@ -231,20 +238,24 @@ def run_evaluation(
     """Run evaluation with rate limiting and caching."""
 
     # Validate model
-    if model_name not in MODELS:
+    if model_name not in MODEL_IDS:
         print(f"ERROR: Unknown model '{model_name}'")
-        print(f"Available models: {', '.join(MODELS.keys())}")
+        print(f"Available models: {', '.join(MODEL_IDS.keys())}")
         sys.exit(1)
 
-    model_id = MODELS[model_name]
+    model_id = MODEL_IDS[model_name]
 
-    # Check API key
+    # GROQ API Key handling - read from environment, never hardcode
     api_key = os.getenv(GROQ_API_KEY_ENV)
-    if not api_key:
-        print(f"ERROR: {GROQ_API_KEY_ENV} environment variable not set.")
-        print(f"Get your API key from: https://console.groq.com/keys")
-        print(f"Then set it: export {GROQ_API_KEY_ENV}=your_key_here")
-        sys.exit(1)
+
+    if api_key:
+        print(f"✅ GROQ_API_KEY found (length: {len(api_key)} chars)")
+        replay_mode = False
+    else:
+        print("WARNING: No GROQ_API_KEY environment variable set.")
+        print("Running in cache replay mode - using existing cache (no API calls).")
+        api_key = "replay-mode"
+        replay_mode = True
 
     # Initialize
     cache_file = CACHE_DIR / f"{model_name}_responses.jsonl"
@@ -290,6 +301,12 @@ def run_evaluation(
         if cached:
             print(f"  ✓ Cached")
             cached_count += 1
+            continue
+
+        # In replay mode we cannot fetch uncached prompts
+        if replay_mode:
+            print(f"  ⚠ Not cached and no API key - skipping (set GROQ_API_KEY to fetch)")
+            error_count += 1
             continue
 
         # Check budget
@@ -362,7 +379,7 @@ def main():
     parser.add_argument(
         "--model",
         required=True,
-        choices=list(MODELS.keys()),
+        choices=list(MODEL_IDS.keys()),
         help="Model to evaluate"
     )
     parser.add_argument(

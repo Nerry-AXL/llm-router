@@ -41,14 +41,14 @@ env/
 evaluation/cache/
 *.jsonl
 !datasets/prompts.jsonl
-
-# Datasets (generated)
-datasets/prompts.jsonl
-datasets/LICENSE.md
+!evaluation/graded_results.jsonl
 
 # Secrets
 .env
-.env.local
+.env.*
+*.env
+!.env.example
+!*.env.example
 *.key
 *.pem
 
