@@ -53,9 +53,10 @@ evaluation/cache/
 *.pem
 
 # Cloudflare
+.wrangler/
 worker/node_modules/
 worker/.wrangler/
-worker/wrangler.toml
+web/node_modules/
 
 # Demo
 demo/node_modules/

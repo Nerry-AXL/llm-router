@@ -1,0 +1,20 @@
+# gitleaks configuration (CLAUDE.md hard constraint 2: no secrets).
+# Run:  gitleaks detect --config .gitleaks.toml
+# In CI: .github/workflows/ci.yml runs the official gitleaks action.
+
+[extend]
+# Keep gitleaks' built-in rules and add the allowlist below.
+useDefault = true
+
+[[rules]]
+id = "square-access-token"
+description = "Report Groq API keys (gsk_ prefix) as a hit even outside the default set"
+regex = '''gsk_[A-Za-z0-9]{20,}'''
+tags = ["key", "groq"]
+
+[allowlist]
+description = "The example file documents the name only, and contains no real secret."
+paths = [
+  '''\.env\.example$''',
+  '''docs/.*\.md$''',
+]

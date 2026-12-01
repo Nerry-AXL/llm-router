@@ -1,0 +1,31 @@
+# CI: secret scan + JS/Python classifier parity.
+# Both jobs are free on GitHub-hosted runners and need no secrets (patches only).
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  secrets:
+    name: gitleaks secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  parity:
+    name: classifier parity (JS == Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JS inference matches the exported Python model
+        run: node train/parity_check.mjs

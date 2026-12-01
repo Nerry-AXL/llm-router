@@ -1,0 +1,12 @@
+{
+  "iterations": 20000,
+  "reps": 50,
+  "prompts": 400,
+  "features": 5283,
+  "p50_ms": 0.0614,
+  "p95_ms": 0.1049,
+  "max_ms": 15.4493,
+  "mean_ms": 0.07336,
+  "runtime": "node v24.15.0",
+  "measured_at": "2026-12-01T15:15:56.828Z"
+}

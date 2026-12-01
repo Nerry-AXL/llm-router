@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Multi-Tier LLM Router</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Intelligent Multi-Tier LLM Router</h1>
+    <p class="sub">
+      Sends each query to a small or large model and reports what that is
+      actually worth. Routing decisions come from a TF-IDF + logistic-regression
+      classifier trained in Python on 400 prompts.
+    </p>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="try" role="tab">Try it</button>
+      <button class="tab" data-tab="results" role="tab">Results</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="panel-try" class="panel">
+      <div class="card">
+        <label for="prompt">Your prompt</label>
+        <textarea id="prompt" rows="4" maxlength="1200"
+          placeholder="e.g. Write a function that returns the two largest numbers in a list."></textarea>
+        <div class="row">
+          <small id="counter">0 / 1200</small>
+          <button id="ask" class="primary">Route &amp; answer</button>
+        </div>
+      </div>
+
+      <div id="budget" class="card muted" hidden></div>
+      <div id="output" class="card" hidden></div>
+
+      <p class="notice" id="privacy">
+        Privacy: prompts are sent to Groq to be answered and are not stored by
+        this demo. A one-way hash of your IP is used only to count your daily
+        quota. Do not submit personal, confidential, or sensitive data.
+      </p>
+    </section>
+
+    <section id="panel-results" class="panel" hidden>
+      <div id="results-body" class="muted">Loading measured results…</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Free-tier research demo. No uploads. Rate-limited. </span>
+    <a href="https://github.com/Nerry-AXL/llm-router">Source</a>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

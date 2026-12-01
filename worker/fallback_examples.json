@@ -1,0 +1,26 @@
+[
+  {
+    "prompt": "Explain what an API is in two sentences.",
+    "answer": "An API (Application Programming Interface) is a defined contract that lets one piece of software request data or actions from another without knowing how it works inside. It exposes named operations and data shapes, so callers and providers can evolve independently."
+  },
+  {
+    "prompt": "What is the difference between TCP and UDP?",
+    "answer": "TCP is connection-oriented: it sets up a session, orders bytes, retransmits lost data and guarantees delivery, which suits web, file and database traffic. UDP is connectionless and sends independent datagrams with no delivery guarantee, which suits low-latency streams such as voice, video and DNS where speed matters more than completeness."
+  },
+  {
+    "prompt": "Summarise the benefits of unit testing.",
+    "answer": "Unit tests pin down the behaviour of small pieces of code, so regressions surface right after a change instead of in production. They double as executable documentation, make refactoring safe, and force clearer interfaces because untestable code is usually tangled code."
+  },
+  {
+    "prompt": "Give me a three-step plan to learn Python.",
+    "answer": "1) Learn the core language: types, control flow, functions, and the standard library, by writing small scripts every day. 2) Build two real projects end to end (for example a CLI tool and a small web service) so you meet packaging, testing and errors. 3) Read other people's code and contribute a small fix to an open-source project to learn conventions and review."
+  },
+  {
+    "prompt": "Explain the trade-off in model routing.",
+    "answer": "Routing sends easy queries to a cheaper model and hard ones to a stronger model. The trade-off is that the router itself can be wrong: escalating too often erases the savings, and escalating too rarely loses quality. The worth of a router is therefore the measured quality retained at a given cost, not the accuracy of the classifier alone."
+  },
+  {
+    "prompt": "Write a short haiku about caching.",
+    "answer": "Ask once, remember —\nthe second call is silent,\nthe slow path sleeps now."
+  }
+]

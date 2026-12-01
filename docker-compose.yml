@@ -1,0 +1,33 @@
+# One-command local pipeline (CLAUDE.md: "the local dev path is one command").
+#
+#   docker compose run --rm pipeline     # offline eval + final report
+#   docker compose run --rm worker       # JS/Python parity + inference benchmark
+#
+# Free-tier only: both images are public and no service is paid. The offline
+# pipeline replays cached responses, so it costs no API calls. The code grader
+# needs the host Docker socket so it can launch the network-less sandbox
+# container (ADR 0002) — that mount is the reason for /var/run/docker.sock.
+
+services:
+  pipeline:
+    image: python:3.12-slim
+    working_dir: /repo
+    volumes:
+      - .:/repo
+      # Lets the code grader run `docker run --network=none ...` (ADR 0002).
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+    command: >
+      bash -lc "pip install -q -r requirements.txt &&
+                python evaluation/profile.py &&
+                python evaluation/final_report.py"
+
+  worker:
+    image: node:22-slim
+    working_dir: /repo
+    volumes:
+      - .:/repo
+    command: >
+      bash -lc "node train/parity_check.mjs &&
+                node train/bench_inference.mjs"

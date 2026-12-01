@@ -1,0 +1,33 @@
+{
+  "models": {
+    "small": "openai/gpt-oss-20b",
+    "large": "openai/gpt-oss-120b"
+  },
+  "prices": {
+    "small": {
+      "id": "openai/gpt-oss-20b",
+      "usd_per_million_input": 0.075,
+      "usd_per_million_output": 0.3
+    },
+    "large": {
+      "id": "openai/gpt-oss-120b",
+      "usd_per_million_input": 0.15,
+      "usd_per_million_output": 0.6
+    }
+  },
+  "free_tier_limits": {
+    "requests_per_minute": 30,
+    "requests_per_day": 1000,
+    "tokens_per_minute": 8000,
+    "tokens_per_day": 200000
+  },
+  "estimated_tokens_per_request": 780,
+  "prices_read_on": "2026-11-30",
+  "limits_read_on": "2026-11-30",
+  "demo_guardrails": {
+    "global_daily_queries": 150,
+    "per_visitor_daily_queries": 5,
+    "reserve_fraction": 0.2,
+    "max_prompt_chars": 1200
+  }
+}

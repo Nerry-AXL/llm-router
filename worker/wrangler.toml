@@ -1,0 +1,23 @@
+# Cloudflare Worker config. Free plan only (CLAUDE.md hard constraint 1).
+#
+# One-command deploy after `npx wrangler login`:
+#   cd worker
+#   npx wrangler kv namespace create ROUTER_KV   # paste the id below
+#   npx wrangler secret put GROQ_API_KEY         # paste the Groq key
+#   npx wrangler deploy
+#
+# See docs/ops.md for the full runbook and docs/threat-model.md for why the key
+# is a secret and the counters are approximate.
+
+name = "llm-router"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "ROUTER_KV"
+# Created with `wrangler kv namespace create ROUTER_KV` (2026-12-01).
+id = "4ae82dad744149bc8806f5706249c8dc"
+
+[observability]
+enabled = true
