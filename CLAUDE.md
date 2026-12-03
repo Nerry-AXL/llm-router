@@ -1,8 +1,8 @@
 # Project context (read this first, every session)
 
-This repo is one of 5 flagship portfolio projects for a GitHub profile aimed at an AI engineer / CTO path. The profile must show production engineering, system architecture, cost optimization and security, through decisions and measured evidence, not feature lists.
+This repo is one of 5 flagship portfolio projects for my GitHub profile aimed at showcasing my AI engineering skills. Each of the project in this series must show production engineering, system architecture, cost optimization and security, through decisions and measured evidence, not feature lists.
 
-The owner works in the KEAL framework (Koukoui Enterprise AI Lifecycle): four gates (Discovery, Feasibility, Development, Governance), each needing a self sign-off backed by an evidence link. Notion is the source of truth for tasks and status (links below).
+I designed personally designed the KEAL framework (Koukoui Enterprise AI Lifecycle): four gates (Discovery, Feasibility, Development, Governance), each needing a self sign-off backed by an evidence link. Notion is the source of truth for tasks and status (links below).
 
 ## Hard constraints
 1. **Free tiers only.** Never add a paid service, a paid dependency, or a step that needs a payment method. If something seems to need paying, stop and propose a free alternative.
