@@ -196,9 +196,9 @@ def main():
             "source": "worker/inference_latency.json (Node, worker/classifier.js)",
         })
 
-    savings_pct = round((1 - always_small["usd_total"] / always_large["usd_total"]) * 100, 1)
+    cost_share_pct = round(always_small["usd_total"] / always_large["usd_total"] * 100, 1)
     verdict = (
-        f"On this prompt set routing does not pay: always-small costs {savings_pct}% of "
+        f"On this prompt set routing does not pay: always-small costs {cost_share_pct}% of "
         f"the always-large bill and retains {round(always_small['quality_retention'] * 100, 1)}% "
         f"of its pass rate, and the two confidence intervals overlap."
     )

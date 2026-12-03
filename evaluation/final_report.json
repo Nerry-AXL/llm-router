@@ -1,7 +1,7 @@
 {
   "scored_prompts": 400,
   "hard_positives": 15,
-  "verdict": "On this prompt set routing does not pay: always-small costs 54.2% of the always-large bill and retains 97.7% of its pass rate, and the two confidence intervals overlap.",
+  "verdict": "On this prompt set routing does not pay: always-small costs 45.8% of the always-large bill and retains 97.7% of its pass rate, and the two confidence intervals overlap.",
   "policies": [
     {
       "policy": "always_small",
